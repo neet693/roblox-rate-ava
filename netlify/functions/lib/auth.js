@@ -1,3 +1,4 @@
+import { getAdminPasswordHash } from "./password-store.js";
 import {
   createHmac,
   randomBytes,
@@ -22,8 +23,8 @@ function sign(value) {
   return createHmac("sha256", getSecret()).update(value).digest("base64url");
 }
 
-export function verifyPassword(password) {
-  const stored = process.env.ADMIN_PASSWORD_HASH;
+export async function verifyPassword(password) {
+  const stored = await getAdminPasswordHash();
 
   if (!stored || typeof password !== "string") {
     return false;

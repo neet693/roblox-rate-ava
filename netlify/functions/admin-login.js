@@ -31,15 +31,26 @@ export default async (request) => {
     return jsonResponse({ error: "Invalid request" }, 400);
   }
 
-  if (!verifyPassword(body?.password)) {
-    return jsonResponse({ error: "Password salah" }, 401);
-  }
-
   try {
-    return jsonResponse({ success: true, message: "Login berhasil" }, 200, {
-      "Set-Cookie": createSessionCookie(),
-    });
-  } catch {
+    const isValid = await verifyPassword(body?.password);
+
+    if (!isValid) {
+      return jsonResponse({ error: "Password salah" }, 401);
+    }
+
+    return jsonResponse(
+      {
+        success: true,
+        message: "Login berhasil",
+      },
+      200,
+      {
+        "Set-Cookie": createSessionCookie(),
+      },
+    );
+  } catch (error) {
+    console.error("Admin login error:", error);
+
     return jsonResponse({ error: "Server configuration error" }, 500);
   }
 };
